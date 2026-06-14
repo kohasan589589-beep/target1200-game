@@ -1,1 +1,911 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ターゲット1200 Section1 単語ゲーム</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:linear-gradient(180deg,#eaf2ff,#f8fafc);
+    color:#172033;
+  }
+  header{
+    text-align:center;
+    padding:18px 12px 8px;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(22px,5vw,34px);
+  }
+  .sub{
+    color:#64748b;
+    margin-top:6px;
+    font-size:14px;
+  }
+  main{
+    max-width:980px;
+    margin:0 auto;
+    padding:12px;
+    display:grid;
+    gap:12px;
+  }
+  @media(min-width:850px){
+    main{grid-template-columns:320px 1fr}
+  }
+  .card{
+    background:white;
+    border:1px solid #dbe3ef;
+    border-radius:22px;
+    padding:16px;
+    box-shadow:0 10px 28px rgba(15,23,42,.08);
+  }
+  label{
+    display:block;
+    margin:10px 0 5px;
+    color:#64748b;
+    font-size:13px;
+  }
+  select,input{
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:1px solid #dbe3ef;
+    font-size:16px;
+    background:white;
+  }
+  .row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  button{
+    border:0;
+    border-radius:14px;
+    padding:12px 14px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    color:white;
+    background:#2563eb;
+  }
+  button:hover{background:#1d4ed8}
+  button.subbtn{
+    background:#e9eef7;
+    color:#1e293b;
+  }
+  button.ghost{
+    background:white;
+    color:#2563eb;
+    border:1px solid #dbe3ef;
+  }
+  .actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-top:12px;
+  }
+  .wide{grid-column:1/-1}
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-top:12px;
+  }
+  .stat{
+    background:#f8fafc;
+    border:1px solid #dbe3ef;
+    border-radius:14px;
+    padding:10px;
+    text-align:center;
+  }
+  .stat b{font-size:20px;display:block}
+  .stat span{font-size:12px;color:#64748b}
+  .pill{
+    display:inline-block;
+    background:#eef4ff;
+    color:#1d4ed8;
+    padding:7px 11px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:13px;
+  }
+  .question{
+    margin-top:18px;
+    padding:22px;
+    border:1px solid #dbe3ef;
+    border-radius:22px;
+    background:linear-gradient(180deg,#fff,#f8fbff);
+    text-align:center;
+  }
+  .qid{
+    color:#64748b;
+    font-size:14px;
+  }
+  .qtext{
+    margin-top:8px;
+    font-size:clamp(34px,8vw,64px);
+    font-weight:900;
+    line-height:1.1;
+    word-break:break-word;
+  }
+  .qtext.jp{
+    font-size:clamp(25px,6vw,42px);
+  }
+  .choices{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+    margin-top:14px;
+  }
+  @media(min-width:560px){
+    .choices{grid-template-columns:1fr 1fr}
+  }
+  .choice{
+    background:white;
+    color:#172033;
+    border:1px solid #dbe3ef;
+    text-align:left;
+    min-height:58px;
+    line-height:1.35;
+  }
+  .choice.correct{
+    background:#dcfce7;
+    color:#14532d;
+    border-color:#86efac;
+  }
+  .choice.wrong{
+    background:#fee2e2;
+    color:#7f1d1d;
+    border-color:#fca5a5;
+  }
+  .feedback{
+    display:none;
+    margin-top:12px;
+    padding:12px;
+    border-radius:16px;
+    font-weight:700;
+  }
+  .feedback.show{display:block}
+  .feedback.ok{
+    background:#dcfce7;
+    color:#14532d;
+    border:1px solid #86efac;
+  }
+  .feedback.ng{
+    background:#fee2e2;
+    color:#7f1d1d;
+    border:1px solid #fca5a5;
+  }
+  .small{
+    color:#64748b;
+    font-size:13px;
+    line-height:1.6;
+  }
+  .hidden{display:none!important}
+  .mistakes{
+    margin-top:12px;
+    border-top:1px solid #dbe3ef;
+    padding-top:10px;
+    max-height:220px;
+    overflow:auto;
+  }
+  .mistake{
+    background:#fff7ed;
+    border:1px solid #fed7aa;
+    padding:8px;
+    border-radius:12px;
+    margin-top:6px;
+    font-size:14px;
+  }
+  .list{
+    max-height:560px;
+    overflow:auto;
+  }
+  .listItem{
+    padding:8px 0;
+    border-bottom:1px solid #e5e7eb;
+    font-size:14px;
+  }
+  footer{
+    text-align:center;
+    color:#64748b;
+    font-size:12px;
+    padding:12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ターゲット1200 Section 1 単語ゲーム</h1>
+  <div class="sub">英語→日本語 / 日本語→英語 / 選択式 / 入力式</div>
+</header>
 
+<main>
+  <section class="card">
+    <h2 style="margin:0;font-size:20px;">設定</h2>
+
+    <label>モード</label>
+    <select id="mode">
+      <option value="en-ja-choice">英語 → 日本語：選択式</option>
+      <option value="en-ja-type">英語 → 日本語：入力式</option>
+      <option value="ja-en-choice">日本語 → 英語：選択式</option>
+      <option value="ja-en-type">日本語 → 英語：入力式</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>開始番号</label>
+        <input id="startNo" type="number" value="1" min="1" max="200">
+      </div>
+      <div>
+        <label>終了番号</label>
+        <input id="endNo" type="number" value="200" min="1" max="200">
+      </div>
+    </div>
+
+    <label>出題数</label>
+    <select id="count">
+      <option value="10">10問</option>
+      <option value="20">20問</option>
+      <option value="30">30問</option>
+      <option value="50">50問</option>
+      <option value="all">範囲全部</option>
+    </select>
+
+    <label><input id="shuffleOn" type="checkbox" checked> ランダム出題</label>
+    <label><input id="speakOn" type="checkbox" checked> 英単語を読み上げる</label>
+    <label><input id="mistakeOnly" type="checkbox"> ミスした単語だけ出す</label>
+
+    <div class="actions">
+      <button id="startBtn" class="wide">スタート</button>
+      <button id="resetMistakes" class="subbtn">ミス記録リセット</button>
+      <button id="showList" class="ghost">単語一覧</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="nowStat">0</b><span>問題</span></div>
+      <div class="stat"><b id="goodStat">0</b><span>正解</span></div>
+      <div class="stat"><b id="rateStat">0%</b><span>正答率</span></div>
+    </div>
+
+    <div class="mistakes">
+      <b>今回のミス</b>
+      <div id="mistakeList" class="small">まだなし</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div>
+      <span class="pill" id="modePill">英語 → 日本語：選択式</span>
+      <span class="small" id="rangeInfo" style="float:right;">No.1〜200</span>
+    </div>
+
+    <div id="home">
+      <div class="question">
+        <div class="qid">準備OK</div>
+        <div class="qtext jp">スタートを押してね</div>
+      </div>
+      <p class="small">
+        入力式の日本語は、意味の一部でも正解になりやすいようにしてある。<br>
+        英語入力はスペル練習だから、基本は完全一致。
+      </p>
+    </div>
+
+    <div id="game" class="hidden">
+      <div class="question">
+        <div class="qid" id="qid">No.1</div>
+        <div class="qtext" id="qtext">change</div>
+      </div>
+
+      <div id="choices" class="choices"></div>
+
+      <div id="typeBox" class="hidden" style="margin-top:14px;">
+        <input id="answerInput" type="text" placeholder="答えを入力">
+        <button id="checkBtn" style="margin-top:10px;width:100%;">答える</button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+
+      <div class="actions">
+        <button id="speakBtn" class="subbtn">発音</button>
+        <button id="nextBtn">次へ</button>
+      </div>
+    </div>
+
+    <div id="listView" class="hidden">
+      <h2>単語一覧</h2>
+      <div id="wordList" class="list"></div>
+      <button id="backBtn" class="subbtn" style="width:100%;margin-top:12px;">戻る</button>
+    </div>
+  </section>
+</main>
+
+<footer>made for sudakohaku</footer>
+
+<script>
+const DATA = `
+1|change|変える、変わる、替える
+2|learn|学ぶ、身につける、知る
+3|help|手伝う、助ける、役に立つ
+4|need|必要とする
+5|live|住んでいる、生きる、暮らす
+6|ask|頼む、尋ねる、質問する
+7|enjoy|楽しむ
+8|wait|待つ
+9|cook|料理する、調理する
+10|talk|話す
+11|speak|話す
+12|meet|会う
+13|mean|意味する
+14|buy|買う
+15|travel|旅行する
+16|build|建てる、建設する、作る
+17|close|閉じる、閉まる
+18|stay|滞在する、とどまる、泊まる
+19|move|動かす、動く、引っ越す、感動させる
+20|plan|計画する、計画
+21|write|書く
+22|listen|聞く
+23|happen|起こる、生じる
+24|lose|失う、なくす、負ける
+25|stand|立つ、立っている
+26|grow|育つ、栽培する、増大する
+27|sound|聞こえる、思える、音
+28|rain|雨が降る、雨
+29|worry|心配する、心配させる
+30|teach|教える
+31|hope|望む、期待する、希望
+32|hold|持つ、抱える、保つ、開催する
+33|life|一生、生涯、人生、生活、命
+34|thing|事、物
+35|country|国、田舎
+36|example|例、実例
+37|place|場所、所、順位、置く
+38|part|部分、役、役割
+39|trip|旅行
+40|problem|問題
+41|question|質問、問題
+42|color|色
+43|point|要点、点、得点、指す
+44|language|言語
+45|word|単語、語、言葉
+46|health|健康、健康状態
+47|report|報告、レポート、報道、報告する
+48|minute|分、少しの間
+49|reason|理由
+50|line|路線、線、列、行列
+51|month|月
+52|week|週
+53|date|日にち、デート
+54|event|行事、出来事
+55|future|未来、将来
+56|design|デザイン、設計図、設計する
+57|end|終わり、端、目的、終える
+58|computer|コンピューター
+59|plant|植物、工場、植える
+60|art|美術、芸術
+61|chance|機会、好機、可能性、偶然
+62|history|歴史
+63|festival|祭り
+64|season|季節、時季
+65|fun|楽しみ
+66|host|主人、主催者、主催する
+67|message|伝言、メッセージ
+68|step|段階、歩み、一歩
+69|popular|人気のある
+70|most|大部分の、たいていの、最も
+71|different|違う、異なる
+72|such|そのような
+73|last|この前の、最後の、続く
+74|same|同じ、同様の
+75|great|すばらしい、元気な、偉大な、大変な
+76|open|開いている、営業している、開ける
+77|own|自分自身の、特有の
+78|kind|親切な、優しい、種類
+79|difficult|難しい
+80|enough|十分な、十分に
+81|special|特別な
+82|famous|有名な
+83|bad|悪い
+84|short|短い、低い、足りない
+85|useful|役に立つ
+86|afraid|恐れて、怖がって
+87|favorite|お気に入りの、お気に入り
+88|expensive|高価な、費用のかかる
+89|carry|運ぶ
+90|break|壊れる、割れる、壊す、割る、休憩
+91|arrive|到着する
+92|fall|落ちる、秋、滝
+93|miss|いなくて寂しく思う、乗り遅れる、逃す
+94|cover|覆う、カバー
+95|catch|捕まえる、間に合う、風邪をひく
+96|save|救う、節約する、保存する
+97|check|点検する、確かめる
+98|introduce|紹介する、導入する
+99|join|加わる、参加する
+100|clean|きれいにする、掃除する、清潔な
+101|answer|答える、答え
+102|throw|投げる
+103|invite|招待する、招く
+104|pick|摘み取る、つまみ取る、選び出す
+105|die|死ぬ、枯れる
+106|return|戻る、返す、帰る
+107|fly|飛ぶ、飛行機で行く、ハエ
+108|cut|切る
+109|hit|襲う、たたく、打つ
+110|excuse|許す、言い訳
+111|wash|洗う
+112|cry|叫ぶ、泣く
+113|borrow|借りる
+114|kill|殺す
+115|push|押す
+116|climb|登る、よじ登る
+117|laugh|笑う
+118|smile|ほほえむ、ほほえみ
+119|hurry|急ぐ、急いで行く
+120|cheer|元気づける、喝采を送る
+121|volunteer|ボランティア、志願者
+122|side|側、わき
+123|front|前、正面、前部
+124|concert|コンサート、演奏会
+125|fire|火事、火
+126|village|村
+127|lesson|レッスン、課、授業、教訓
+128|light|明かり、照明、光、軽い、明るい
+129|Internet|インターネット
+130|weather|天気
+131|voice|声、意見
+132|piece|1つ、1枚、部品
+133|goal|目標、ゴール、得点
+134|speech|スピーチ、演説
+135|fan|ファン、うちわ、換気扇
+136|dream|夢、夢に見る
+137|mistake|間違い、誤り、間違える
+138|meter|メートル、計量メーター
+139|land|土地、陸、国土、着陸する
+140|hundred|百
+141|thousand|千
+142|million|百万
+143|medicine|薬、医学
+144|uniform|制服
+145|heat|暑さ、熱、熱する
+146|evening|夕方、晩
+147|noon|正午
+148|holiday|休日、祝日
+149|course|講座、課程、進路
+150|rule|ルール、規則
+151|forest|森林
+152|farm|農場
+153|treasure|大切な物、宝物
+154|hole|穴
+155|cloud|雲
+156|phone|電話、電話機
+157|sorry|すまなく思って、残念に思って
+158|careful|注意深い
+159|wonderful|すばらしい
+160|heavy|重い、程度が大きい、ひどい
+161|sick|病気の、吐き気がする
+162|dear|親愛なる
+163|glad|うれしい
+164|dark|暗い、色が濃い
+165|sad|悲しい
+166|cute|かわいい
+167|free|暇な、時間のある、自由な、無料の
+168|foreign|外国の
+169|low|低い
+170|safe|安全な
+171|angry|怒った
+172|lucky|幸運な
+173|bright|輝いて、明るい
+174|soft|柔らかい
+175|loud|大きい、大声の
+176|even|〜でさえ、さらに
+177|back|戻って、後ろに、背中
+178|still|まだ、なお
+179|early|早く、早い、初期の
+180|soon|すぐに、まもなく
+181|away|離れて、遠くへ
+182|almost|ほとんど、ほぼ
+183|together|一緒に
+184|maybe|もしかすると、おそらく
+185|once|1度、かつて
+186|else|ほかに
+187|ago|前に
+188|straight|まっすぐに、まっすぐな
+189|slowly|ゆっくりと
+190|suddenly|突然、急に
+191|until|〜するまで、〜まで
+192|since|〜したときから、以来、だから
+193|around|〜のあちこちを、〜の周りに、あたりに
+194|over|〜を超えて、〜の上に、終わって
+195|without|〜なしに
+196|through|〜の間じゅう、〜を通り抜けて
+197|between|〜の間に
+198|during|〜の間に
+199|behind|〜の後ろに、〜の背後に
+200|along|〜に沿って、一緒に
+`;
+
+const WORDS = DATA.trim().split("\n").map(line=>{
+  const [id,en,ja] = line.split("|");
+  return {id:Number(id), en, ja};
+});
+
+let deck = [];
+let index = 0;
+let good = 0;
+let answered = false;
+let current = null;
+let sessionMistakes = [];
+
+const $ = id => document.getElementById(id);
+
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function modeName(){
+  const m = $("mode").value;
+  return {
+    "en-ja-choice":"英語 → 日本語：選択式",
+    "en-ja-type":"英語 → 日本語：入力式",
+    "ja-en-choice":"日本語 → 英語：選択式",
+    "ja-en-type":"日本語 → 英語：入力式"
+  }[m];
+}
+
+function normalizeEn(s){
+  return (s || "").toLowerCase().replace(/[^a-z]/g,"");
+}
+
+function normalizeJa(s){
+  return (s || "")
+    .replace(/[ 　、。，,.・;；:：「」『』!?！？（）()〜～~]/g,"")
+    .trim();
+}
+
+function jaParts(ja){
+  return ja.split(/[、，・／/]/).map(normalizeJa).filter(Boolean);
+}
+
+function isCorrectType(input){
+  const mode = $("mode").value;
+
+  if(mode === "ja-en-type"){
+    return normalizeEn(input) === normalizeEn(current.en);
+  }
+
+  const ans = normalizeJa(input);
+  const parts = jaParts(current.ja);
+
+  if(ans.length < 1) return false;
+
+  return parts.some(p=>{
+    if(ans.length === 1) return ans === p;
+    return p.includes(ans) || ans.includes(p);
+  });
+}
+
+function speak(word){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = "en-US";
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+
+function soundOK(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.setValueAtTime(660, ctx.currentTime);
+    o.frequency.setValueAtTime(880, ctx.currentTime + .08);
+    g.gain.setValueAtTime(.05, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .22);
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + .23);
+  }catch(e){}
+}
+
+function soundNG(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.setValueAtTime(220, ctx.currentTime);
+    o.frequency.setValueAtTime(170, ctx.currentTime + .08);
+    g.gain.setValueAtTime(.05, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .22);
+    o.connect(g).connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime + .23);
+  }catch(e){}
+}
+
+function praise(){
+  const list = ["ナイス！", "いいね！", "完璧！", "その調子！", "やるやん！"];
+  return list[Math.floor(Math.random()*list.length)];
+}
+
+function getMistakeIds(){
+  try{
+    return JSON.parse(localStorage.getItem("target1200_mistakes") || "[]");
+  }catch(e){
+    return [];
+  }
+}
+
+function saveMistake(id){
+  const set = new Set(getMistakeIds());
+  set.add(id);
+  localStorage.setItem("target1200_mistakes", JSON.stringify([...set]));
+}
+
+function updateStats(){
+  $("nowStat").textContent = deck.length ? `${Math.min(index+1,deck.length)}/${deck.length}` : "0";
+  $("goodStat").textContent = good;
+  const done = answered ? index + 1 : index;
+  const base = Math.max(1, done);
+  $("rateStat").textContent = Math.round(good / base * 100) + "%";
+}
+
+function renderMistakes(){
+  if(sessionMistakes.length === 0){
+    $("mistakeList").textContent = "まだなし";
+    return;
+  }
+
+  $("mistakeList").innerHTML = sessionMistakes.map(w=>{
+    return `<div class="mistake"><b>No.${w.id} ${w.en}</b><br>${w.ja}</div>`;
+  }).join("");
+}
+
+function markMistake(){
+  if(sessionMistakes.some(w=>w.id===current.id)) return;
+  sessionMistakes.push(current);
+  saveMistake(current.id);
+  renderMistakes();
+}
+
+function showFeedback(ok, text){
+  $("feedback").className = "feedback show " + (ok ? "ok" : "ng");
+  $("feedback").textContent = text;
+}
+
+function startGame(){
+  const start = Math.max(1, Math.min(200, Number($("startNo").value) || 1));
+  const end = Math.max(start, Math.min(200, Number($("endNo").value) || 200));
+
+  let pool = WORDS.filter(w=>w.id>=start && w.id<=end);
+
+  if($("mistakeOnly").checked){
+    const ids = new Set(getMistakeIds());
+    pool = pool.filter(w=>ids.has(w.id));
+
+    if(pool.length === 0){
+      alert("ミス記録がまだないよ。まず普通に問題をやってみて！");
+      return;
+    }
+  }
+
+  if($("shuffleOn").checked) pool = shuffle(pool);
+
+  if($("count").value !== "all"){
+    pool = pool.slice(0, Number($("count").value));
+  }
+
+  deck = pool;
+  index = 0;
+  good = 0;
+  answered = false;
+  sessionMistakes = [];
+
+  $("home").classList.add("hidden");
+  $("listView").classList.add("hidden");
+  $("game").classList.remove("hidden");
+
+  $("modePill").textContent = modeName();
+  $("rangeInfo").textContent = `No.${start}〜${end} / ${deck.length}問`;
+
+  renderMistakes();
+  showQuestion();
+}
+
+function showQuestion(){
+  answered = false;
+  current = deck[index];
+
+  $("feedback").className = "feedback";
+  $("feedback").textContent = "";
+
+  const mode = $("mode").value;
+  const jaQuestion = mode.startsWith("ja-en");
+
+  $("qid").textContent = `No.${current.id}`;
+  $("qtext").textContent = jaQuestion ? current.ja : current.en;
+  $("qtext").className = "qtext" + (jaQuestion ? " jp" : "");
+
+  if(!jaQuestion && $("speakOn").checked){
+    setTimeout(()=>speak(current.en), 150);
+  }
+
+  if(mode.endsWith("choice")){
+    $("choices").classList.remove("hidden");
+    $("typeBox").classList.add("hidden");
+    renderChoices();
+  }else{
+    $("choices").classList.add("hidden");
+    $("typeBox").classList.remove("hidden");
+    $("answerInput").value = "";
+    $("answerInput").focus();
+  }
+
+  $("nextBtn").textContent = index === deck.length - 1 ? "結果を見る" : "次へ";
+  updateStats();
+}
+
+function renderChoices(){
+  const mode = $("mode").value;
+  const answerEnglish = mode === "ja-en-choice";
+
+  const wrongs = shuffle(WORDS.filter(w=>w.id!==current.id)).slice(0,3);
+  const options = shuffle([current, ...wrongs]);
+
+  $("choices").innerHTML = options.map(w=>{
+    const text = answerEnglish ? w.en : w.ja;
+    return `<button class="choice" data-id="${w.id}">${text}</button>`;
+  }).join("");
+
+  document.querySelectorAll(".choice").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      checkChoice(Number(btn.dataset.id), btn);
+    });
+  });
+}
+
+function checkChoice(id, btn){
+  if(answered) return;
+  answered = true;
+
+  document.querySelectorAll(".choice").forEach(b=>{
+    if(Number(b.dataset.id) === current.id){
+      b.classList.add("correct");
+    }
+  });
+
+  if(id === current.id){
+    good++;
+    showFeedback(true, `${praise()} 正解：${current.en} ＝ ${current.ja}`);
+    soundOK();
+  }else{
+    btn.classList.add("wrong");
+    markMistake();
+    showFeedback(false, `惜しい！ 正解：${current.en} ＝ ${current.ja}`);
+    soundNG();
+  }
+
+  updateStats();
+}
+
+function checkType(){
+  if(answered) return;
+
+  const input = $("answerInput").value.trim();
+  if(!input) return;
+
+  answered = true;
+
+  if(isCorrectType(input)){
+    good++;
+    showFeedback(true, `${praise()} 正解：${current.en} ＝ ${current.ja}`);
+    soundOK();
+  }else{
+    markMistake();
+    showFeedback(false, `惜しい！ 入力：${input} / 正解：${current.en} ＝ ${current.ja}`);
+    soundNG();
+  }
+
+  updateStats();
+}
+
+function nextQuestion(){
+  if(deck.length === 0) return;
+
+  if(!answered){
+    answered = true;
+    markMistake();
+    showFeedback(false, `答え：${current.en} ＝ ${current.ja}`);
+    updateStats();
+    return;
+  }
+
+  if(index < deck.length - 1){
+    index++;
+    showQuestion();
+  }else{
+    finish();
+  }
+}
+
+function finish(){
+  const rate = Math.round(good / deck.length * 100);
+
+  $("choices").classList.add("hidden");
+  $("typeBox").classList.add("hidden");
+
+  $("qid").textContent = "結果";
+  $("qtext").className = "qtext jp";
+  $("qtext").textContent =
+    rate >= 80 ? "めっちゃ良い！" :
+    rate >= 50 ? "あと少し！" :
+    "復習しよう！";
+
+  showFeedback(true, `${deck.length}問中 ${good}問正解！ 正答率 ${rate}%`);
+  $("nextBtn").textContent = "もう一回";
+}
+
+function showList(){
+  $("home").classList.add("hidden");
+  $("game").classList.add("hidden");
+  $("listView").classList.remove("hidden");
+
+  $("wordList").innerHTML = WORDS.map(w=>{
+    return `<div class="listItem"><b>No.${w.id} ${w.en}</b><br>${w.ja}</div>`;
+  }).join("");
+}
+
+$("startBtn").addEventListener("click", startGame);
+
+$("nextBtn").addEventListener("click", ()=>{
+  if($("nextBtn").textContent === "もう一回"){
+    startGame();
+  }else{
+    nextQuestion();
+  }
+});
+
+$("checkBtn").addEventListener("click", checkType);
+
+$("answerInput").addEventListener("keydown", e=>{
+  if(e.key === "Enter") checkType();
+});
+
+$("speakBtn").addEventListener("click", ()=>{
+  if(current) speak(current.en);
+});
+
+$("mode").addEventListener("change", ()=>{
+  $("modePill").textContent = modeName();
+});
+
+$("resetMistakes").addEventListener("click", ()=>{
+  if(confirm("ミス記録を消す？")){
+    localStorage.removeItem("target1200_mistakes");
+    sessionMistakes = [];
+    renderMistakes();
+  }
+});
+
+$("showList").addEventListener("click", showList);
+
+$("backBtn").addEventListener("click", ()=>{
+  $("listView").classList.add("hidden");
+  $("home").classList.remove("hidden");
+});
+
+$("modePill").textContent = modeName();
+renderMistakes();
+</script>
+</body>
+</html>
